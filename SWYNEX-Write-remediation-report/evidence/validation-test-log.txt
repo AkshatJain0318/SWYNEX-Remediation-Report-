@@ -1,0 +1,37 @@
+========================================================================
+SWYNEX SECURITY ANALYST INTERNSHIP - TASK 04 VALIDATION TEST LOG
+Intern / Author : Akshat Jain
+Executed (UTC)  : 2026-12-14 07:28:07 UTC
+Scope           : Remediation report & retest evidence (synthetic lab only)
+========================================================================
+
+--- [T01] Normal input (input/practice-data.csv + task03-defensive-findings.csv) ---
+Command   : python3 scripts/generate_remediation_report.py --input input/practice-data.csv --findings input/task03-defensive-findings.csv --plan-output output/remediation-plan.csv --memo-output output/remediation-memo.md
+Exit Code : 0
+Status    : PASS
+Output    :
+SUCCESS: Generated 5 prioritized remediation items (2 P1, 1 P2, 2 P3) reconciling 24/24 events -> output/remediation-memo.md & output/remediation-plan.csv
+
+--- [T02] Missing or empty input (tests/test-empty-input.csv, 0 data rows) ---
+Command   : python3 scripts/generate_remediation_report.py --input tests/test-empty-input.csv --findings input/task03-defensive-findings.csv --plan-output evidence/tmp-t02-plan.csv --memo-output evidence/tmp-t02-memo.md
+Exit Code : 1
+Status    : PASS
+Output    :
+ERROR: Input CSV contains 0 data records (empty input).
+
+--- [T03] Constraint violation (tests/test-constraint-violation.csv: asset PROD-99 & invalid severity 'urgent') ---
+Command   : python3 scripts/generate_remediation_report.py --input tests/test-constraint-violation.csv --findings input/task03-defensive-findings.csv --plan-output evidence/tmp-t03-plan.csv --memo-output evidence/tmp-t03-memo.md
+Exit Code : 1
+Status    : PASS
+Output    :
+ERROR: Validation failed:
+  - Row 2: Scope violation — asset 'PROD-99' is outside local authorized lab assets ['LAB-01', 'LAB-02', 'LAB-03'].
+  - Row 3: Constraint violation — severity 'urgent' not in ['high', 'low', 'medium'].
+
+--- [T04] Missing field without silent fill (tests/test-missing-field.csv: blank service) ---
+Command   : python3 scripts/generate_remediation_report.py --input tests/test-missing-field.csv --findings input/task03-defensive-findings.csv --plan-output evidence/tmp-t04-plan.csv --memo-output evidence/tmp-t04-memo.md
+Exit Code : 1
+Status    : PASS
+Output    :
+ERROR: Validation failed:
+  - Row 2: Missing/empty value in required field 'service' (missing values are never silently replaced).
